@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class Checklist:
     user_story: str

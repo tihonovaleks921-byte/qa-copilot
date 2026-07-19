@@ -16,12 +16,12 @@ def validate_user_story(user_story: str) -> None:
 
 
 def build_markdown(checklist: Checklist) -> str:
-    """Build a Markdown QA checklist from a user story."""
+    """Render checklist data as Markdown."""
     functional_markdown = build_checks_markdown(checklist.functional_checks)
     validation_markdown = build_checks_markdown(checklist.validation_checks)
     negative_markdown = build_checks_markdown(checklist.negative_checks)
 
-    markdown  = f"""
+    markdown = f"""
 ## User Story
 {checklist.user_story}
 
