@@ -2,9 +2,9 @@ def generate_checklist(user_story: str) -> str:
     """Generate a Markdown QA checklist from a user story."""
 
     validate_user_story(user_story)
-    checklist = build_markdown(user_story)
+    checklist_data = build_checklist(user_story)
 
-    return checklist
+    return build_markdown(checklist_data)
 
 
 def validate_user_story(user_story: str) -> None:
@@ -13,9 +13,8 @@ def validate_user_story(user_story: str) -> None:
         raise ValueError("User story must not be empty.")
 
 
-def build_markdown(user_story: str) -> str:
+def build_markdown(checklist_data: dict) -> str:
     """Build a Markdown QA checklist from a user story."""
-    checklist_data = build_checklist(user_story)
     functional_markdown = build_checks_markdown(checklist_data["functional_checks"])
     validation_markdown = build_checks_markdown(checklist_data["validation_checks"])
     negative_markdown = build_checks_markdown(checklist_data["negative_checks"])
@@ -28,18 +27,16 @@ def build_markdown(user_story: str) -> str:
 {functional_markdown}
 
 ## Validation checks
-
 {validation_markdown}
 
 ## Negative checks
-
 {negative_markdown}
-"""
+    """
     return checklist.strip()
 
 
 def build_checklist(user_story: str) -> dict:
-    """Build a dictionary QA checklist from a user story."""
+    """Build QA checklist data from a user story."""
     checklist = {
         "user_story": user_story,
         "functional_checks": [
@@ -59,7 +56,7 @@ def build_checklist(user_story: str) -> dict:
 
 
 def build_checks_markdown(checks: list[str]) -> str:
-    """Build a Markdown QA checklist from a list."""
+    """Format a list of checks as Markdown checkboxes."""
     markdown = ""
 
     for check in checks:
