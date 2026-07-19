@@ -1,10 +1,12 @@
+from app.models.checklist import Checklist
+
 def generate_checklist(user_story: str) -> str:
     """Generate a Markdown QA checklist from a user story."""
 
     validate_user_story(user_story)
-    checklist = build_markdown(user_story)
+    checklist = build_checklist(user_story)
 
-    return checklist
+    return build_markdown(checklist)
 
 
 def validate_user_story(user_story: str) -> None:
@@ -13,53 +15,49 @@ def validate_user_story(user_story: str) -> None:
         raise ValueError("User story must not be empty.")
 
 
-def build_markdown(user_story: str) -> str:
-    """Build a Markdown QA checklist from a user story."""
-    checklist_data = build_checklist(user_story)
-    functional_markdown = build_checks_markdown(checklist_data["functional_checks"])
-    validation_markdown = build_checks_markdown(checklist_data["validation_checks"])
-    negative_markdown = build_checks_markdown(checklist_data["negative_checks"])
+def build_markdown(checklist: Checklist) -> str:
+    """Render checklist data as Markdown."""
+    functional_markdown = build_checks_markdown(checklist.functional_checks)
+    validation_markdown = build_checks_markdown(checklist.validation_checks)
+    negative_markdown = build_checks_markdown(checklist.negative_checks)
 
-    checklist = f"""
+    markdown = f"""
 ## User Story
-{checklist_data["user_story"]}
+{checklist.user_story}
 
 ## Functional checks
 {functional_markdown}
 
 ## Validation checks
-
 {validation_markdown}
 
 ## Negative checks
-
 {negative_markdown}
-"""
-    return checklist.strip()
+    """
+    return markdown.strip()
 
 
-def build_checklist(user_story: str) -> dict:
-    """Build a dictionary QA checklist from a user story."""
-    checklist = {
-        "user_story": user_story,
-        "functional_checks": [
+def build_checklist(user_story: str) -> Checklist:
+    """Build QA checklist data from a user story."""
+    return Checklist(
+        user_story=user_story,
+        functional_checks=[
             "Verify the main happy-path scenario",
             "Verify the expected result for valid input",
         ],
-        "validation_checks": [
+        validation_checks=[
             "Verify required fields",
             "Verify invalid input handling",
         ],
-        "negative_checks": [
+        negative_checks=[
             "Verify behavior with incorrect data",
             "Verify behavior when required data is missing",
         ],
-    }
-    return checklist
+    )
 
 
 def build_checks_markdown(checks: list[str]) -> str:
-    """Build a Markdown QA checklist from a list."""
+    """Format a list of checks as Markdown checkboxes."""
     markdown = ""
 
     for check in checks:
